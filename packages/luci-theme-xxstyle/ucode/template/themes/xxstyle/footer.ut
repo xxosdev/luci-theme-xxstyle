@@ -1,0 +1,22 @@
+		{% if (!blank_page): %}
+		</div>
+		<footer>
+			<span>
+				Powered by
+				<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer" title="{{ version.luciname }} ({{ version.luciversion }})">LuCI</a>
+				/
+				<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
+					{{ version.distname }} {{ version.distversion }}{% if (version.distrevision): %} ({{ version.distrevision }}){% endif %}</a>
+				/
+				<a class="xx-footer-theme" href="https://github.com/xxosdev/luci-theme-xxstyle/releases" target="_blank" rel="noreferrer" title="查看 XxStyle 主题 GitHub 发布页">XxStyle 主题 1.3.0</a>
+				{% if (lua_active): %}
+					/ {{ _('Lua compatibility mode active') }}
+				{% endif %}
+			</span>
+			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+		</footer>
+		<script src="{{ media }}/theme.js?v=1.3.0-1"></script>
+		<script>L.require('menu-xxstyle')</script>
+		{% endif %}
+	</body>
+</html>

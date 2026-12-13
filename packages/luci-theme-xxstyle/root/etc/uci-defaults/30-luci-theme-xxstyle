@@ -1,0 +1,5 @@
+#!/bin/sh
+uci -q set luci.themes.XxStyle=/luci-static/xxstyle
+uci commit luci
+# Installation registers the theme. Activation is explicit, preserving the current choice.
+exit 0

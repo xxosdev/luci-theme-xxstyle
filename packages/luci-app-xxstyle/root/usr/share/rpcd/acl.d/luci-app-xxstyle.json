@@ -1,0 +1,23 @@
+{
+	"luci-app-xxstyle": {
+		"description": "Read XxStyle dashboard and connection telemetry",
+		"read": {
+			"ubus": {
+				"xxstyle": [ "snapshot", "connections", "static_ip_get", "upgrade_status", "config_export" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"xxstyle": [ "device_save", "static_ip_save", "settings_save", "upgrade_start", "config_import" ]
+			}
+		}
+	},
+	"luci-app-xxstyle-nat": {
+		"description": "Run a bounded STUN probe on the configured WAN",
+		"write": {
+			"ubus": {
+				"xxstyle": [ "nat_start" ]
+			}
+		}
+	}
+}

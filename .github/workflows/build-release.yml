@@ -1,0 +1,88 @@
+name: Build xxstyle-stun & Release Assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to upload assets to (optional, e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Zig 0.13.0 (musl cross-compiler)
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.13.0
+
+      - name: Run unit tests & lint
+        run: |
+          sh -n install.sh
+          sh -n packages/xxstyle-data/root/usr/libexec/xxstyle-upgrade.sh
+          node --check packages/luci-app-xxstyle/htdocs/luci-static/resources/xxstyle/core.js
+          node --check packages/luci-app-xxstyle/htdocs/luci-static/resources/xxstyle/dashboard.js
+          node --check packages/luci-app-xxstyle/htdocs/luci-static/resources/xxstyle/overlays.js
+          node --check packages/luci-app-xxstyle/htdocs/luci-static/resources/view/xxstyle/overview.js
+          node --check packages/luci-theme-xxstyle/htdocs/luci-static/xxstyle/theme.js
+          node --check packages/luci-theme-xxstyle/htdocs/luci-static/resources/menu-xxstyle.js
+          python3 scripts/check-js.py
+          node --test tests/core.test.mjs
+
+      - name: Build static musl xxstyle-stun for all OpenWrt architectures
+        run: |
+          mkdir -p release-assets
+          CFLAGS="-Os -s -static -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections"
+          SRC="packages/xxstyle-stun/src/xxstyle-stun.c"
+
+          zig cc -target aarch64-linux-musl   $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-arm64
+          zig cc -target x86_64-linux-musl    $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-amd64
+          zig cc -target x86-linux-musl       $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-386
+          zig cc -target arm-linux-musleabi   $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-armv7
+          zig cc -target mipsel-linux-musl    -msoft-float $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-mipsel
+          zig cc -target mips-linux-musl      -msoft-float $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-mips
+          zig cc -target riscv64-linux-musl   $CFLAGS "$SRC" -o release-assets/xxstyle-stun-linux-riscv64
+
+          chmod +x release-assets/xxstyle-stun-linux-*
+          ./release-assets/xxstyle-stun-linux-amd64 -V
+          file release-assets/xxstyle-stun-linux-*
+          ls -lh release-assets/xxstyle-stun-linux-*
+
+      - name: Build OpenWrt .ipk packages & SHA256SUMS.txt
+        run: |
+          python3 scripts/build-ipk.py
+          python3 tests/check_packages.py
+          cp dist/*_all.ipk release-assets/
+          (cd release-assets && sha256sum *_all.ipk xxstyle-stun-linux-* > SHA256SUMS.txt)
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: xxstyle-release-assets
+          path: release-assets/*
+
+      - name: Upload assets to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "$TAG" --generate-notes
+          fi
