@@ -4,8 +4,17 @@
 set -eu
 trap '' HUP
 
-REPO="xxosdev/luci-theme-xxstyle"
-META_URL="https://api.github.com/repos/xxosdev/luci-theme-xxstyle/releases/latest"
+DEFAULT_PROJECT_URL="https://github.com/xxxpush/luci-theme-xxstyle"
+PROJECT_URL=""
+if command -v uci >/dev/null 2>&1; then
+	PROJECT_URL="$(uci -q get xxstyle.main.project_url 2>/dev/null || true)"
+fi
+[ -n "$PROJECT_URL" ] || PROJECT_URL="$DEFAULT_PROJECT_URL"
+REPO="$(printf '%s' "$PROJECT_URL" | sed -e 's#^https://github\.com/##' -e 's#^http://github\.com/##' -e 's#/*$##' -e 's#\.git$##')"
+case "$REPO" in
+	*://*|'') REPO="xxxpush/luci-theme-xxstyle" ;;
+esac
+META_URL="https://api.github.com/repos/${REPO}/releases/latest"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 DEFAULT_REL="r1"
 MANIFEST_FILE="/etc/xxstyle/installed-files.list"

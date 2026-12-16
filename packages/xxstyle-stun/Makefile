@@ -11,7 +11,7 @@ define Package/xxstyle-stun
   SECTION:=net
   CATEGORY:=Network
   TITLE:=XxStyle lightweight RFC 5780 STUN NAT probe
-  URL:=https://github.com/xxosdev/luci-theme-xxstyle
+  URL:=https://github.com/xxxpush/luci-theme-xxstyle
 endef
 
 define Package/xxstyle-stun/description

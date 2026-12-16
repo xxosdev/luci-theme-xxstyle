@@ -4,6 +4,9 @@
 'require xxstyle.overlays as overlays';
 
 var VERSION = '1.3.0';
+var DEFAULT_PROJECT_URL = 'https://github.com/xxxpush/luci-theme-xxstyle';
+var DEFAULT_RELEASES_URL = DEFAULT_PROJECT_URL + '/releases';
+var DEFAULT_UPDATE_URL = 'https://api.github.com/repos/xxxpush/luci-theme-xxstyle/releases/latest';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 var DEFAULT_VISIBLE_DEVICES = 6;
 
@@ -1576,7 +1579,7 @@ function mount(root, api) {
 			d: 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z'
 		}));
 		var ghLink = el('a', 'xx-set-link xx-set-gh');
-		ghLink.href = 'https://github.com/xxosdev/luci-theme-xxstyle';
+		ghLink.href = (latest && latest.links && latest.links.releases) || DEFAULT_RELEASES_URL;
 		ghLink.target = '_blank';
 		ghLink.rel = 'noreferrer';
 		ghLink.title = '查看 XxStyle 主题 GitHub 项目主页';
@@ -1607,7 +1610,7 @@ function mount(root, api) {
 			setText(checkUpdBtn, '检查中…');
 			setMsg('', false);
 			try {
-				var updUrl = (latest && latest.update && latest.update.url) || 'https://api.github.com/repos/xxosdev/luci-theme-xxstyle/releases/latest';
+				var updUrl = (latest && latest.update && latest.update.url) || DEFAULT_UPDATE_URL;
 				var info = await fetchUpdateInfo(updUrl);
 				if (!info)
 					throw Error('未能解析版本信息');
@@ -1997,12 +2000,13 @@ function mount(root, api) {
 		var natBadge = el('span', 'xx-badge muted', '尚未检测');
 		var natValWrap = add(el('div', 'xx-kpi-val xx-kpi-badge-wrap'), [natBadge]);
 		var natNote = el('span', 'xx-note', '等待检测');
-		var natExtLink = el('a', 'xx-kpi-ext-link', '测 NAT ↗');
-		natExtLink.href = '###';
-		natExtLink.target = '_blank';
-		natExtLink.rel = 'noreferrer';
-		natExtLink.title = '在线检测 NAT 类型';
-		var natFoot = add(el('div', 'xx-nat-foot'), [natNote, natExtLink]);
+		// 暂时隐藏「测 NAT」外链按钮，后期恢复取消注释并加入 natFoot 即可
+		// var natExtLink = el('a', 'xx-kpi-ext-link', '测 NAT ↗');
+		// natExtLink.href = '###';
+		// natExtLink.target = '_blank';
+		// natExtLink.rel = 'noreferrer';
+		// natExtLink.title = '在线检测 NAT 类型';
+		var natFoot = add(el('div', 'xx-nat-foot'), [natNote]);
 		add(natCard, [natHead, natValWrap, natFoot]);
 
 		var metrics = add(el('div', 'xx-metrics'), [

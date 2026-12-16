@@ -429,7 +429,7 @@ function probe_single_wan(w, candidates, has_bin, prev_entry) {
 		if (!has_bin && !sock) {
 			if (sock_err)
 				res.socket_error = sock_err;
-			die('缺少 xxstyle-stun 工具或 ucode-mod-socket，请运行一键安装脚本升级或点击「测 NAT ↗」');
+			die('缺少 xxstyle-stun 工具或 ucode-mod-socket，请运行一键安装脚本升级');
 		}
 
 		let partial = null;

@@ -10,6 +10,19 @@ on:
         description: 'Release tag to upload assets to (optional, e.g. v1.0.0)'
         required: false
         default: ''
+      publish_target:
+        description: 'Release target: self (this repo) / third_party / both'
+        required: false
+        type: choice
+        default: self
+        options:
+          - self
+          - third_party
+          - both
+      third_party_repo:
+        description: 'Third-party repo (owner/repo), blank = vars.THIRD_PARTY_REPO'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -72,17 +85,49 @@ jobs:
           name: xxstyle-release-assets
           path: release-assets/*
 
-      - name: Upload assets to GitHub Release
+      - name: Resolve release tag
+        id: rel
         if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ inputs.tag }}"
           if [ -z "$TAG" ]; then
             TAG="${GITHUB_REF#refs/tags/}"
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload assets to GitHub Release
+        if: (startsWith(github.ref, 'refs/tags/v') || inputs.tag != '') && inputs.publish_target != 'third_party'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.rel.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber
           else
             gh release create "$TAG" release-assets/* --title "$TAG" --generate-notes
+          fi
+
+      - name: Upload assets to third-party GitHub Release
+        if: inputs.publish_target == 'third_party' || inputs.publish_target == 'both'
+        env:
+          GH_TOKEN: ${{ secrets.THIRD_PARTY_TOKEN }}
+          TARGET_REPO: ${{ inputs.third_party_repo || vars.THIRD_PARTY_REPO }}
+        run: |
+          if [ -z "$TARGET_REPO" ]; then
+            echo "::error::third_party_repo 未填写，且仓库变量 THIRD_PARTY_REPO 未配置"
+            exit 1
+          fi
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::缺少 Secret: THIRD_PARTY_TOKEN"
+            exit 1
+          fi
+          TAG="${{ steps.rel.outputs.tag }}"
+          if [ -z "$TAG" ]; then
+            echo "::error::未解析到 Release tag（workflow_dispatch 请填写 tag）"
+            exit 1
+          fi
+          if gh release view "$TAG" --repo "$TARGET_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --repo "$TARGET_REPO" --clobber
+          else
+            gh release create "$TAG" release-assets/* --repo "$TARGET_REPO" --title "$TAG" --generate-notes
           fi

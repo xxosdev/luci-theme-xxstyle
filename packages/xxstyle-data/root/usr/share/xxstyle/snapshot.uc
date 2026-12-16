@@ -9,6 +9,21 @@ import { canon_ip } from './iputil.uc';
 const HISTORY_PATH = '/tmp/xxstyle-history.json';
 const bus = connect();
 const cfg = cursor();
+const DEFAULT_PROJECT_URL = 'https://github.com/xxxpush/luci-theme-xxstyle';
+
+function project_links() {
+	let project = trim('' + (cfg.get('xxstyle', 'main', 'project_url') ?? ''));
+	if (!length(project))
+		project = DEFAULT_PROJECT_URL;
+	let base = replace(project, /\/+$/, '');
+	let m = match(base, /^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)$/);
+	let slug = m ? (m[1] + '/' + replace(m[2], /\.git$/, '')) : '';
+	return {
+		project: project,
+		releases: base + '/releases',
+		update_api: slug ? ('https://api.github.com/repos/' + slug + '/releases/latest') : 'https://api.github.com/repos/xxxpush/luci-theme-xxstyle/releases/latest'
+	};
+}
 
 function call(obj, method, args) {
 	try {
@@ -1278,6 +1293,8 @@ function clean_board_model(b) {
 	return length(host) ? host : (length(raw) ? raw : 'OpenWrt');
 }
 
+const site_links = project_links();
+
 let response = {
 	time: now,
 	uptime: info.uptime,
@@ -1357,9 +1374,13 @@ let response = {
 	usb_ports,
 	nat,
 	nat_running: fs.access('/tmp/xxstyle-nat.lock'),
+	links: {
+		project: site_links.project,
+		releases: site_links.releases
+	},
 	update: {
 		enabled: (cfg.get('xxstyle', 'main', 'update_check') ?? '1') != '0',
-		url: trim(cfg.get('xxstyle', 'main', 'update_url') ?? '') || 'https://api.github.com/repos/xxosdev/luci-theme-xxstyle/releases/latest'
+		url: site_links.update_api
 	},
 	settings: {
 		wan: trim('' + (cfg.get('xxstyle', 'main', 'wan') ?? 'auto')) || 'auto',

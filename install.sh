@@ -1,14 +1,23 @@
 #!/bin/sh
 # XxStyle（XX）OpenWrt / ImmortalWrt 一键安装、升级与卸载脚本
 # 兼容 OpenWrt / ImmortalWrt / iStoreOS 23.05 / 24.10 (opkg) 及 25.12+ (apk)
-# 项目主页：https://github.com/xxosdev/luci-theme-xxstyle
+# 项目主页：https://github.com/xxxpush/luci-theme-xxstyle
 
 set -eu
 
-REPO="xxosdev/luci-theme-xxstyle"
+DEFAULT_PROJECT_URL="https://github.com/xxxpush/luci-theme-xxstyle"
+PROJECT_URL=""
+if command -v uci >/dev/null 2>&1; then
+	PROJECT_URL="$(uci -q get xxstyle.main.project_url 2>/dev/null || true)"
+fi
+[ -n "$PROJECT_URL" ] || PROJECT_URL="$DEFAULT_PROJECT_URL"
+REPO="$(printf '%s' "$PROJECT_URL" | sed -e 's#^https://github\.com/##' -e 's#^http://github\.com/##' -e 's#/*$##' -e 's#\.git$##')"
+case "$REPO" in
+	*://*|'') REPO="xxxpush/luci-theme-xxstyle" ;;
+esac
 DEFAULT_VER="1.3.0"
 DEFAULT_REL="r1"
-META_URL="https://api.github.com/repos/xxosdev/luci-theme-xxstyle/releases/latest"
+META_URL="https://api.github.com/repos/${REPO}/releases/latest"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 MANIFEST_FILE="/etc/xxstyle/installed-files.list"
 

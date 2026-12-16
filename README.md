@@ -12,29 +12,29 @@
 ### 方式一：国内加速一行安装（推荐国内直连环境）
 
 ```sh
-sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh || wget -qO- https://ghfast.top/https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh)"
+sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh || wget -qO- https://ghfast.top/https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh)"
 ```
 
 ### 方式二：GitHub 官方直连一行安装
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh || wget -qO- https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh || wget -qO- https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh)"
 ```
 
 ### 常用参数
 
 ```sh
 # 仅安装/升级，不自动切换当前主题
-curl -fsSL https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh | sh -s -- --no-enable
+curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh | sh -s -- --no-enable
 
 # 安装指定版本
-curl -fsSL https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh | sh -s -- --version 1.3.0
+curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh | sh -s -- --version 1.3.0
 
 # 指定自定义 GitHub 镜像前缀
-MIRROR="https://ghfast.top/" sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh)"
+MIRROR="https://ghfast.top/" sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh)"
 
 # 一键安全卸载（自动切回 Argon / Bootstrap，不改动任何网络配置）
-curl -fsSL https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh | sh -s -- --uninstall
 ```
 
 ---
@@ -58,7 +58,7 @@ curl -fsSL https://raw.githubusercontent.com/xxosdev/luci-theme-xxstyle/main/ins
 
 ### 手动下载 `.ipk` 安装
 
-从 [Releases](https://github.com/xxosdev/luci-theme-xxstyle/releases) 下载最新版本的三个架构无关安装包并上传至路由器 `/tmp/`：
+从 [Releases](https://github.com/xxxpush/luci-theme-xxstyle/releases) 下载最新版本的三个架构无关安装包并上传至路由器 `/tmp/`：
 
 ```sh
 opkg install /tmp/xxstyle-data_*.ipk /tmp/luci-app-xxstyle_*.ipk /tmp/luci-theme-xxstyle_*.ipk
@@ -104,7 +104,7 @@ python3 tests/check_packages.py
   - **旁路由自动适配**：设备没有 WAN 连接（单臂/旁路由）时自动回退到 `lan` 上联，实时速率、连接数、上网信息、网关延迟与 NAT 检测全部按 LAN 口展示，不再误报「WAN 未连接」。
   - **客户端与终端详情抽屉**：精准区分 **在线 / 离线** 客户端（支持 3 秒级单设备实时速率、排序下拉防抖与 Wi-Fi 频段筛选；有 `nlbwmon` 用 `nlbwmon`，无 `nlbwmon` 自动切换内核 `conntrack` 零依赖统计）；点击任意设备打开右侧抽屉，查看实时速率与近 7 天柱状图、Wi-Fi 4/5/6/7 协商速率与信号评分、自定义设备名/图标/接入方式，并支持**抽屉内原地分配/解绑静态 IP**（已安装 `luci-app-device-gateway` 时自动联动网关预设与自定义 DNS，未安装时自动读写原生 `dhcp`）。
   - **路由器硬件与物理接口**：CPU / 内存 / 存储 / CPU+Wi-Fi 双温度渐变健康条（兼容 ARM / Intel / AMD `k10temp`）、流量加速（兼容软件/硬件流卸载、MediaTek HNAT、SFE、TurboACC）/ 拥塞控制 / FullCone 状态格、无线网络概览与底部全宽 RJ45 / SFP+ / USB 物理接口面板（支持 DSA、swconfig、`br-lan` 自定义改口与多网口软路由）。
-  - **配置备份恢复 & Web 在线升级**：设置弹窗支持**一键导出/恢复 JSON 备份**（含主题设置与自定义设备记录）；浏览器端每 24 小时静默检查新版本（默认读取 `https://api.github.com/repos/xxosdev/luci-theme-xxstyle/releases/latest`），支持**一键在线升级**（强制校验 `SHA256SUMS.txt`、实时进度日志、兼容 `opkg` / `apk`），同时保留 SSH 一键命令兜底。
+  - **配置备份恢复 & Web 在线升级**：设置弹窗支持**一键导出/恢复 JSON 备份**（含主题设置与自定义设备记录）；浏览器端每 24 小时静默检查新版本（默认读取 `https://api.github.com/repos/xxxpush/luci-theme-xxstyle/releases/latest`），支持**一键在线升级**（强制校验 `SHA256SUMS.txt`、实时进度日志、兼容 `opkg` / `apk`），同时保留 SSH 一键命令兜底。
 
 - **低开销后台采集（`xxstyle-data`）**
   - 纯 `ucode` 编写的 `procd` 守护进程 `xxstyle-collector`，实时曲线与壁纸缓存全驻留 `/tmp` 内存盘，每日统计按低频（6 小时 / 跨天 / 退出）原子落盘，保护路由器 Flash 寿命。
@@ -129,7 +129,7 @@ config main 'main'
 	option wallpaper_mode 'bing'                                # 登录页壁纸：bing / local / gradient / custom
 	option wallpaper_url ''                                     # wallpaper_mode='custom' 时的图片 API 地址
 	option update_check '1'                                     # 浏览器端 24h 更新检查（设为 0 关闭）
-	option update_url 'https://api.github.com/repos/xxosdev/luci-theme-xxstyle/releases/latest'
+	option project_url 'https://github.com/xxxpush/luci-theme-xxstyle' # 公共项目地址（自动推导 Releases 链接与更新检查 API）
 ```
 
 - **本地自定义登录页壁纸**：直接将 `.jpg` / `.jpeg` / `.png` / `.webp` 图片放入路由器 `/www/luci-static/xxstyle/background/`，登录页会自动优先随机轮播。
