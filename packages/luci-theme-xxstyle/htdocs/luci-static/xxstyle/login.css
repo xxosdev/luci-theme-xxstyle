@@ -10,9 +10,10 @@
 	--xx-input-bg: rgba(255, 255, 255, 0.94);
 	--xx-subtle: rgba(241, 245, 249, 0.88);
 	--xx-accent: #18a3ba;
-	--xx-primary: #2c2f34;
-	--xx-primary-hover: #191c20;
+	--xx-primary: #5e72e3;
+	--xx-primary-hover: #5266d6;
 	--xx-primary-fg: #ffffff;
+	--xx-brand-color: #5e72e3;
 	--xx-danger-bg: #ffebec;
 	--xx-danger-fg: #cf222e;
 	--xx-bar-ink: rgba(31, 35, 40, 0.72);
@@ -37,6 +38,7 @@ html[data-darkmode="true"] {
 	--xx-primary: #3a3f4a;
 	--xx-primary-hover: #49505e;
 	--xx-primary-fg: #f4f6f9;
+	--xx-brand-color: var(--xx-ink);
 	--xx-danger-bg: rgba(255, 107, 114, 0.16);
 	--xx-danger-fg: #ff858b;
 	--xx-bar-ink: rgba(238, 241, 245, 0.74);
@@ -238,7 +240,7 @@ html[data-darkmode="true"] .xx-login-body.has-photo .xx-login-scrim {
 	font-size: 26px;
 	font-weight: 800;
 	letter-spacing: -0.65px;
-	color: var(--xx-ink);
+	color: var(--xx-brand-color);
 	line-height: 1.12;
 	overflow: hidden;
 	text-overflow: ellipsis;

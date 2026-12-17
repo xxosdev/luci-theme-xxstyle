@@ -23,7 +23,8 @@
 	--xx-muted-fg: #59636e;
 	--xx-info-bg: #e6f6fa;
 	--xx-info-fg: #117a8c;
-	--xx-primary: #2c2f34;
+	--xx-primary: #5e72e3;
+	--xx-primary-hover: #5266d6;
 	--xx-primary-fg: #ffffff;
 	color: var(--xx-ink);
 	font: 14px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -56,6 +57,7 @@ html[data-darkmode="true"] .xx-dashboard {
 	--xx-info-bg: rgba(60, 202, 224, 0.14);
 	--xx-info-fg: #58d5e8;
 	--xx-primary: #3a3f4a;
+	--xx-primary-hover: #1f2226;
 	--xx-primary-fg: #f4f6f9;
 }
 
@@ -223,7 +225,7 @@ html[data-darkmode="true"] .xx-dashboard {
 }
 
 .xx-primary:hover:not(:disabled) {
-	background: #1f2226;
+	background: var(--xx-primary-hover);
 	filter: brightness(1.06);
 }
 
@@ -3813,7 +3815,7 @@ html[data-darkmode="true"] .xx-cg-tooltip {
 	outline: 0;
 	color: var(--xx-primary-fg);
 	text-decoration: none;
-	background: #1f2226;
+	background: var(--xx-primary-hover);
 	filter: brightness(1.06);
 	border-color: rgba(var(--focus-color-rgb, 82, 168, 236), 0.8);
 	box-shadow: 0 0 8px rgba(var(--focus-color-rgb, 82, 168, 236), 0.6);
