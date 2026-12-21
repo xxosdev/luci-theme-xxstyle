@@ -4,6 +4,7 @@ import { connect } from 'ubus';
 import { cursor } from 'uci';
 import { collect_router_ips } from './wan.uc';
 import { canon_ip, format_display_ip } from './iputil.uc';
+import { collect_host_hints, read_dhcp_leases } from './hosthints.uc';
 import {
 	WELL_KNOWN_IPS,
 	parse_rate_state_tsv,
@@ -207,8 +208,8 @@ let ip_map = {};
 let verified_client_macs = {};
 
 // 1) DHCP leases are guaranteed LAN clients
-let leases = call('luci-rpc', 'getDHCPLeases');
-for (let lease in (leases?.dhcp_leases ?? [])) {
+let leases = read_dhcp_leases();
+for (let lease in leases) {
 	if (!lease?.ipaddr || !lease?.macaddr)
 		continue;
 	let lmac = lc(lease.macaddr);
@@ -229,7 +230,7 @@ for (let lease in (leases?.dhcp_leases ?? [])) {
 }
 
 // 2) Active LAN neighbor table entries are verified LAN clients
-let hints = call('luci-rpc', 'getHostHints');
+let hints = collect_host_hints(cfg);
 for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	if (!length(line))
 		continue;
@@ -259,7 +260,7 @@ for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	}
 }
 
-// 3) Enrich from luci-rpc host hints (only mark as client when MAC is verified on LAN or IP is in LAN subnet)
+// 3) Enrich from local host hints (only mark as client when MAC is verified on LAN or IP is in LAN subnet)
 for (let mac, v in hints) {
 	let lmac = lc(mac);
 	if (router_macs[lmac])

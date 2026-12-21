@@ -5,6 +5,7 @@ import { cursor } from 'uci';
 import { discover_wans, strip_vlan } from './wan.uc';
 import { query_wireless } from './wifi.uc';
 import { canon_ip } from './iputil.uc';
+import { collect_host_hints, read_dhcp_leases } from './hosthints.uc';
 
 const HISTORY_PATH = '/tmp/xxstyle-history.json';
 const bus = connect();
@@ -180,7 +181,7 @@ let cpu_temp = length(cpu_temps)
 	? max(...cpu_temps)
 	: (length(other_temps) ? max(...other_temps) : (length(acpi_temps) ? max(...acpi_temps) : null));
 
-let hints = call('luci-rpc', 'getHostHints');
+let hints = collect_host_hints(cfg);
 let names = {};
 for (let mac, v in hints)
 	names[lc(mac)] = v;
@@ -285,7 +286,7 @@ cfg.foreach('xxstyle', 'device', (s) => {
 
 // Load DHCP leases & static host bindings
 let dhcp_leases_map = {};
-for (let lease in (call('luci-rpc', 'getDHCPLeases').dhcp_leases ?? [])) {
+for (let lease in read_dhcp_leases()) {
 	if (lease?.macaddr)
 		dhcp_leases_map[lc(lease.macaddr)] = lease;
 }
@@ -584,7 +585,7 @@ for (let mac, n in neigh_clients) {
 
 let client_list = [];
 for (let mac, client in online_map) {
-	// Fall back to luci-rpc host hints / DHCP leases for IPv4 if neighbor table only had IPv6
+	// Fall back to host hints / DHCP leases for IPv4 if neighbor table only had IPv6
 	let ip = client.ip;
 	if (!ip && type(names[mac]?.ipaddrs) == 'array' && length(names[mac].ipaddrs))
 		ip = names[mac].ipaddrs[0];

@@ -6,6 +6,7 @@ import { sample_conntrack_flow, prune_conntrack_flows } from './conntrack-accoun
 import { discover_wans, sample_wan_counters } from './wan.uc';
 import { query_wireless } from './wifi.uc';
 import { canon_ip } from './iputil.uc';
+import { collect_host_hints, read_dhcp_leases } from './hosthints.uc';
 
 const HISTORY_PATH = '/tmp/xxstyle-history.json';
 const HISTORY_TMP = '/tmp/xxstyle-history.json.new';
@@ -439,7 +440,7 @@ function poll_known_clients(now_ts) {
 	if (!lan_dev)
 		return false;
 
-	let hints = ubus_call('luci-rpc', 'getHostHints');
+	let hints = collect_host_hints(cfg);
 	let names = {};
 	for (let mac, v in hints)
 		names[lc(mac)] = v;
@@ -547,7 +548,7 @@ function poll_known_clients(now_ts) {
 		for (let ip6 in (v?.ip6addrs ?? []))
 			add_ip_map(ip6, mac);
 	}
-	for (let lease in (ubus_call('luci-rpc', 'getDHCPLeases').dhcp_leases ?? [])) {
+	for (let lease in read_dhcp_leases()) {
 		if (lease?.ipaddr && lease?.macaddr)
 			add_ip_map(lease.ipaddr, lc(lease.macaddr));
 	}
