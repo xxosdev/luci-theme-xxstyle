@@ -28,7 +28,7 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle
 curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh | sh -s -- --no-enable
 
 # 安装指定版本
-curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh | sh -s -- --version 1.3.1
+curl -fsSL https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh | sh -s -- --version 1.3.2
 
 # 指定自定义 GitHub 镜像前缀
 MIRROR="https://ghfast.top/" sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/xxxpush/luci-theme-xxstyle/main/install.sh)"

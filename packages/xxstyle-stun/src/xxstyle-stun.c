@@ -23,7 +23,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define XXSTYLE_STUN_VER "1.3.1"
+#define XXSTYLE_STUN_VER "1.3.2"
 #define STUN_MAGIC_COOKIE 0x2112A442u
 #define STUN_BINDING_REQ  0x0001u
 #define STUN_BINDING_RESP 0x0101u

@@ -3,7 +3,7 @@
 'require xxstyle.core as core';
 'require xxstyle.overlays as overlays';
 
-var VERSION = '1.3.1';
+var VERSION = '1.3.2';
 var DEFAULT_PROJECT_URL = 'https://github.com/xxxpush/luci-theme-xxstyle';
 var DEFAULT_RELEASES_URL = DEFAULT_PROJECT_URL + '/releases';
 var DEFAULT_UPDATE_URL = 'https://api.github.com/repos/xxxpush/luci-theme-xxstyle/releases/latest';
