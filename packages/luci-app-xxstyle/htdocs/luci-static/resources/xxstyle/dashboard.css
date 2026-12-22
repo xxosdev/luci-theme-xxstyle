@@ -93,6 +93,13 @@ html[data-darkmode="true"] .xx-dashboard {
 	flex-wrap: wrap;
 }
 
+.xx-top-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+}
+
 .xx-update-pill {
 	display: inline-flex;
 	align-items: center;
@@ -239,6 +246,38 @@ html[data-darkmode="true"] .xx-dashboard {
 .xx-reboot-btn .xx-btn-ico {
 	width: 13px;
 	height: 13px;
+}
+
+.xx-privacy-btn {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 8px;
+	flex: none;
+}
+
+.xx-privacy-btn .xx-btn-ico {
+	width: 14px;
+	height: 14px;
+}
+
+.xx-privacy-btn .xx-privacy-ico-on {
+	display: none;
+}
+
+.xx-privacy-btn.is-active,
+.xx-privacy-btn.is-active:hover:not(:disabled) {
+	background: var(--xx-primary);
+	border-color: transparent;
+	color: var(--xx-primary-fg);
+}
+
+.xx-privacy-btn.is-active .xx-privacy-ico-on {
+	display: block;
+}
+
+.xx-privacy-btn.is-active .xx-privacy-ico-off {
+	display: none;
 }
 
 .xx-btn-xs {
@@ -4926,4 +4965,20 @@ html[data-darkmode="true"] .xx-sort-menu {
 	.xx-set-foot-actions {
 		justify-content: flex-end;
 	}
+}
+
+/* Privacy blur mode (screenshot sharing) */
+.xx-dashboard.xx-privacy .xx-internet-card .xx-row-val,
+.xx-dashboard.xx-privacy .xx-internet-card .xx-dns-list,
+.xx-dashboard.xx-privacy .xx-internet-card .xx-ipv6-val,
+.xx-dashboard.xx-privacy .xx-devices-card .xx-dev-name,
+.xx-dashboard.xx-privacy .xx-devices-card .xx-dev-ip,
+.xx-dashboard.xx-privacy .xx-wifi-card .xx-wifi-ssid,
+.xx-dashboard.xx-privacy .xx-wf-filter-text {
+	filter: blur(6px);
+	-webkit-filter: blur(6px);
+	user-select: none;
+	-webkit-user-select: none;
+	pointer-events: none;
+	transition: filter 0.16s ease;
 }

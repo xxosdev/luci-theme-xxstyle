@@ -17,6 +17,8 @@ var ICONS = {
 	nat: 'M12 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM5 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM19 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM10.5 7.5L6.5 16M13.5 7.5l4 8.5',
 	refresh: 'M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5',
 	reboot: 'M12 3v7M6.8 6.2a8 8 0 1 0 10.4 0',
+	eye: 'M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+	eyeOff: 'M3 3l18 18M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4M6.5 6.8C4 8.5 2 12 2 12s3.8 6.5 10 6.5c1.8 0 3.4-.5 4.9-1.2M14.2 5.7C18.5 6.7 22 12 22 12s-1.2 2.1-3.2 3.8',
 	chart: 'M4 19V11M9.5 19V6M15 19v-8M20.5 19V4',
 	globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18',
 	devices: 'M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v9A1.5 1.5 0 0 1 19.5 16h-15A1.5 1.5 0 0 1 3 14.5v-9zM8 20h8M12 16v4',
@@ -873,12 +875,36 @@ function mount(root, api) {
 	var settingsModal = null;
 	var settingsEpoch = 0;
 	var latestUpdateInfo = null;
+	var privacyMode = false;
+	try {
+		privacyMode = localStorage.getItem('xxstyle.privacy') === '1';
+	} catch (e) {}
 
 	var css = document.createElement('link');
 	css.rel = 'stylesheet';
 	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/xxstyle/dashboard.css?v=' + VERSION + '-18';
 	document.head.appendChild(css);
 	root.classList.add('xx-dashboard');
+	root.classList.toggle('xx-privacy', privacyMode);
+
+	function applyPrivacyMode(on) {
+		privacyMode = !!on;
+		root.classList.toggle('xx-privacy', privacyMode);
+		if (ui && ui.privacyBtn) {
+			ui.privacyBtn.classList.toggle('is-active', privacyMode);
+			ui.privacyBtn.setAttribute('aria-pressed', String(privacyMode));
+			var label = privacyMode ? '关闭隐私模糊' : '开启隐私模糊';
+			ui.privacyBtn.title = label;
+			ui.privacyBtn.setAttribute('aria-label', label);
+		}
+		if (latest)
+			updateView(latest);
+	}
+
+	function setPrivacyMode(on) {
+		applyPrivacyMode(on);
+		try { localStorage.setItem('xxstyle.privacy', privacyMode ? '1' : '0'); } catch (e) {}
+	}
 
 	var observer = new MutationObserver(function() {
 		if (!root.isConnected && !first)
@@ -1919,7 +1945,17 @@ function mount(root, api) {
 					updateView(latest);
 			}
 		}, 'xx-btn xx-primary xx-reboot-btn', 'reboot');
-		var top = add(el('div', 'xx-top'), [topLeft, rebootBtn]);
+		var privacyBtn = el('button', 'xx-btn xx-privacy-btn');
+		privacyBtn.type = 'button';
+		privacyBtn.appendChild(icon('eye', 'xx-btn-ico xx-privacy-ico-off'));
+		privacyBtn.appendChild(icon('eyeOff', 'xx-btn-ico xx-privacy-ico-on'));
+		privacyBtn.onclick = function() { setPrivacyMode(!privacyMode); };
+		privacyBtn.classList.toggle('is-active', privacyMode);
+		privacyBtn.setAttribute('aria-pressed', String(privacyMode));
+		privacyBtn.title = privacyMode ? '关闭隐私模糊' : '开启隐私模糊';
+		privacyBtn.setAttribute('aria-label', privacyBtn.title);
+		var topActions = add(el('div', 'xx-top-actions'), [privacyBtn, rebootBtn]);
+		var top = add(el('div', 'xx-top'), [topLeft, topActions]);
 
 		// Status banner
 		var statusDot = el('span', 'xx-pulse-dot');
@@ -2192,7 +2228,7 @@ function mount(root, api) {
 			sortWrap,
 			add(el('div', 'xx-seg xx-seg-xs'), [periodBtnToday, periodBtnMonth])
 		]);
-		var wifiFilterText = el('span', '', '');
+		var wifiFilterText = el('span', 'xx-wf-filter-text', '');
 		var wifiFilterClear = el('button', 'xx-wf-filter-clear', '清除筛选 ×');
 		wifiFilterClear.type = 'button';
 		wifiFilterClear.onclick = function() {
@@ -2384,6 +2420,7 @@ function mount(root, api) {
 		});
 
 		ui = {
+			privacyBtn: privacyBtn,
 			modelEl: modelEl,
 			updatePill: updatePill,
 			statusEl: statusEl,
@@ -2496,7 +2533,7 @@ function mount(root, api) {
 
 		var devIcoBox = add(el('span', 'xx-dev-ico-box'), [icon(initialIconKey, 'xx-dev-ico')]);
 		var nameStrong = el('strong', 'xx-dev-name', '');
-		var ipSmall = el('small', 'xx-note', '');
+		var ipSmall = el('small', 'xx-note xx-dev-ip', '');
 		var nameTd = el('td');
 		nameTd.appendChild(add(el('div', 'xx-dev-cell'), [
 			devIcoBox,
@@ -2756,7 +2793,9 @@ function mount(root, api) {
 			if (cntVal > 0) {
 				cnt = el('button', 'xx-wifi-cnt is-clickable' + (isFiltered ? ' is-active' : ''), cntVal + ' 台 ›');
 				cnt.type = 'button';
-				cnt.title = isFiltered ? '点击取消筛选，显示全部在线设备' : ('点击查看连接在 ' + r.ssid + ' (' + bandLabel + ') 下的设备');
+				cnt.title = isFiltered
+					? '点击取消筛选，显示全部在线设备'
+					: (privacyMode ? ('点击查看连接在该无线网络 (' + bandLabel + ') 下的设备') : ('点击查看连接在 ' + r.ssid + ' (' + bandLabel + ') 下的设备'));
 				cnt.onclick = function() {
 					if (isFiltered) {
 						wifiFilter = null;
@@ -3024,7 +3063,7 @@ function mount(root, api) {
 			var latCls = lat <= 15 ? 'ok' : (lat <= 50 ? 'warn' : 'danger');
 			ui.gwLatPill.className = 'xx-badge-sm xx-gw-lat-pill ' + latCls;
 			setText(ui.gwLatPill, latText);
-			ui.gwLatPill.title = '路由器到默认网关 ' + activeWan.gateway + ' 的 ICMP 往返延迟';
+			ui.gwLatPill.title = privacyMode ? '路由器到默认网关的 ICMP 往返延迟' : ('路由器到默认网关 ' + activeWan.gateway + ' 的 ICMP 往返延迟');
 		} else {
 			ui.gwLatPill.className = 'xx-badge-sm muted xx-gw-lat-pill';
 			setText(ui.gwLatPill, wanUp ? '检测中' : '—');
