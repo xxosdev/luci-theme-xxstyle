@@ -1390,6 +1390,7 @@ let response = {
 		brand_title: trim('' + (cfg.get('xxstyle', 'main', 'brand_title') ?? '')),
 		wallpaper_mode: lc(trim('' + (cfg.get('xxstyle', 'main', 'wallpaper_mode') ?? 'bing'))) || 'bing',
 		update_check: (cfg.get('xxstyle', 'main', 'update_check') ?? '1') != '0',
+		login_show_model: (cfg.get('xxstyle', 'main', 'login_show_model') ?? '1') != '0',
 		interfaces: map(
 			filter(wan_info.dump_list ?? [], item => item?.interface && item.interface != 'loopback'),
 			item => ({

@@ -8,6 +8,7 @@
 	const boardinfo = ubus.call('system', 'board') ?? {};
 	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
 	const model = striptags(boardinfo.model ?? '');
+	const show_model = (uci.get('xxstyle', 'main', 'login_show_model') ?? '1') != '0';
 	let custom_brand = uci.get('xxstyle', 'main', 'brand_title');
 	const brand_title = striptags((type(custom_brand) == 'string' && length(trim(custom_brand))) ? trim(custom_brand) : (version.distname ?? 'OpenWrt'));
 
@@ -101,7 +102,7 @@
 								<img class="xx-login-logo" src="{{ media }}/x-logo.svg" alt="">
 							</span>
 						</div>
-						{% if (model): %}
+						{% if (model && show_model): %}
 							<div class="xx-login-model">{{ entityencode(model, true) }}</div>
 						{% endif %}
 					</div>

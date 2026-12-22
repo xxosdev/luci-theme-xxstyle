@@ -42,7 +42,7 @@ var staticIpSave = rpc.declare({
 var settingsSave = rpc.declare({
 	object: 'xxstyle',
 	method: 'settings_save',
-	params: ['wan', 'nav_layout', 'temp_layout', 'brand_title', 'wallpaper_mode', 'update_check'],
+	params: ['wan', 'nav_layout', 'temp_layout', 'brand_title', 'wallpaper_mode', 'update_check', 'login_show_model'],
 	expect: {}
 });
 

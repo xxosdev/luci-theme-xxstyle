@@ -1425,6 +1425,15 @@ function mount(root, api) {
 			el('span', '', '开启静默版本更新提醒（每 24 小时检查一次）')
 		]);
 
+		var modelCheck = document.createElement('input');
+		modelCheck.type = 'checkbox';
+		modelCheck.className = 'xx-set-checkbox';
+		var modelLabel = add(el('label', 'xx-set-check-row'), [
+			modelCheck,
+			el('span', '', '登录页显示设备型号')
+		]);
+		var modelHint = el('p', 'xx-set-hint', '关闭后登录页不渲染设备型号，适合开放外网登录时使用。');
+
 		var exportBtn = el('button', 'xx-set-link-btn', '下载备份');
 		exportBtn.type = 'button';
 		var importBtn = el('button', 'xx-set-link-btn', '从备份恢复');
@@ -1593,6 +1602,7 @@ function mount(root, api) {
 			makeField('温度显示方式', [tempSelect]),
 			makeField('自定义品牌标题', [brandInput]),
 			makeField('登录页壁纸模式', [wpSelect]),
+			makeField('登录页设备型号', [modelLabel, modelHint]),
 			updLabel,
 			backupRow,
 			msgEl
@@ -1728,6 +1738,7 @@ function mount(root, api) {
 			var wm = st.wallpaper_mode || 'bing';
 			wpSelect.value = (wm === 'local' || wm === 'gradient') ? wm : 'bing';
 			updCheck.checked = st.update_check !== false;
+			modelCheck.checked = st.login_show_model !== false;
 		}
 
 		function applySettings(st) {
@@ -1777,7 +1788,8 @@ function mount(root, api) {
 					temp_layout: tempSelect.value === 'stack' ? 'stack' : 'grid',
 					brand_title: String(brandInput.value || '').trim(),
 					wallpaper_mode: wpSelect.value || 'bing',
-					update_check: !!updCheck.checked
+					update_check: !!updCheck.checked,
+					login_show_model: !!modelCheck.checked
 				});
 				if (!res || res.ok === false)
 					throw Error((res && res.error) || '保存失败');

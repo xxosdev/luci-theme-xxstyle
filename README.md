@@ -116,6 +116,7 @@ python3 tests/check_packages.py
 ```uci
 config main 'main'
 	option brand_title ''                                       # 留空自动读取固件名，可自定义如 'MyWrt'
+	option login_show_model '1'                                 # 登录页显示设备型号：1 显示 / 0 隐藏
 	option nav_layout 'side'                                    # 导航栏位置：side（左侧边栏） / top（顶部导航栏）
 	option temp_layout 'grid'                                   # 温度显示方式：grid（双列并排） / stack（纵向对齐）
 	option stun_host 'stun.miwifi.com'                          # STUN 检测服务器

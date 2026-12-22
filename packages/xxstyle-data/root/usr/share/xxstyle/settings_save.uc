@@ -85,6 +85,9 @@ if (!(wp_mode in ['bing', 'local', 'gradient', 'custom']))
 // Validate update_check
 let upd_val = (req.update_check === false || req.update_check === 0 || req.update_check === '0') ? '0' : '1';
 
+// Validate login_show_model
+let model_val = (req.login_show_model === false || req.login_show_model === 0 || req.login_show_model === '0') ? '0' : '1';
+
 let cfg = cursor();
 let prev_wan = trim('' + (cfg.get('xxstyle', 'main', 'wan') ?? 'auto'));
 let prev_wp = lc(trim('' + (cfg.get('xxstyle', 'main', 'wallpaper_mode') ?? 'bing')));
@@ -98,6 +101,7 @@ cfg.set('xxstyle', 'main', 'temp_layout', temp_layout);
 cfg.set('xxstyle', 'main', 'brand_title', raw_brand);
 cfg.set('xxstyle', 'main', 'wallpaper_mode', wp_mode);
 cfg.set('xxstyle', 'main', 'update_check', upd_val);
+cfg.set('xxstyle', 'main', 'login_show_model', model_val);
 
 if (!cfg.commit('xxstyle'))
 	reply({ ok: false, error: '保存配置失败，请检查只读文件系统或权限' });
@@ -120,6 +124,7 @@ reply({
 		temp_layout: temp_layout,
 		brand_title: raw_brand,
 		wallpaper_mode: wp_mode,
-		update_check: upd_val == '1'
+		update_check: upd_val == '1',
+		login_show_model: model_val == '1'
 	}
 });

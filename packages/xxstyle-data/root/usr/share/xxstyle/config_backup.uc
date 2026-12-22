@@ -71,13 +71,15 @@ function read_settings() {
 	let wan = trim('' + (cfg.get('xxstyle', 'main', 'wan') ?? 'auto'));
 	let brand_title = trim('' + (cfg.get('xxstyle', 'main', 'brand_title') ?? ''));
 	let update_check = (cfg.get('xxstyle', 'main', 'update_check') ?? '1') != '0';
+	let login_show_model = (cfg.get('xxstyle', 'main', 'login_show_model') ?? '1') != '0';
 	return {
 		wan: length(wan) ? wan : 'auto',
 		nav_layout: nav_layout == 'top' ? 'top' : 'side',
 		temp_layout: temp_layout == 'stack' ? 'stack' : 'grid',
 		brand_title,
 		wallpaper_mode: (wallpaper_mode == 'local' || wallpaper_mode == 'gradient') ? wallpaper_mode : 'bing',
-		update_check
+		update_check,
+		login_show_model
 	};
 }
 
@@ -206,6 +208,10 @@ if (action == 'import') {
 		}
 		if (type(st.update_check) == 'bool') {
 			cfg.set('xxstyle', 'main', 'update_check', st.update_check ? '1' : '0');
+			updated_settings = true;
+		}
+		if (type(st.login_show_model) == 'bool') {
+			cfg.set('xxstyle', 'main', 'login_show_model', st.login_show_model ? '1' : '0');
 			updated_settings = true;
 		}
 	}
