@@ -211,7 +211,40 @@
 		}[label]) || identify(a);
 	}
 
+	function normPath(p) {
+		return (p || '').replace(/\/+$/, '');
+	}
+
+	function pathMatches(target, cur) {
+		target = normPath(target);
+		cur = normPath(cur);
+		if (!target || !cur)
+			return false;
+		return cur === target || cur.indexOf(target + '/') === 0;
+	}
+
 	function decorate() {
+		var curPath = normPath(location.pathname);
+		var bestLen = 0;
+
+		// Find the longest matching leaf menu path so parent and child links never highlight together.
+		Array.from(nav.querySelectorAll('li')).forEach(function(li) {
+			var a = direct(li, 'A');
+			if (!a || direct(li, 'UL'))
+				return;
+			var href = a.getAttribute('href');
+			if (!href || href === '#')
+				return;
+			try {
+				var targetPath = normPath(new URL(a.href).pathname);
+				if (!targetPath)
+					return;
+				var isHomeRoot = /\/dashboard$/.test(targetPath) && (curPath === '' || /\/cgi-bin\/luci(\/admin)?$/.test(curPath));
+				if ((pathMatches(targetPath, curPath) || isHomeRoot) && targetPath.length > bestLen)
+					bestLen = targetPath.length;
+			} catch (e) {}
+		});
+
 		Array.from(nav.querySelectorAll('li')).forEach(function(li, index) {
 			var a = direct(li, 'A');
 			var list = direct(li, 'UL');
@@ -240,8 +273,11 @@
 				arrow.setAttribute('aria-hidden', 'true');
 				a.appendChild(arrow);
 				var current = Array.from(list.querySelectorAll('a[href]')).some(function(child) {
+					var href = child.getAttribute('href');
+					if (!href || href === '#')
+						return false;
 					try {
-						return new URL(child.href).pathname === location.pathname;
+						return pathMatches(new URL(child.href).pathname, curPath);
 					} catch (e) {
 						return false;
 					}
@@ -252,10 +288,14 @@
 				a.setAttribute('aria-expanded', String(autoOpen));
 			} else {
 				try {
-					var targetPath = new URL(a.href).pathname.replace(/\/+$/, '');
-					var curPath = location.pathname.replace(/\/+$/, '');
+					var href = a.getAttribute('href');
+					if (!href || href === '#')
+						return;
+					var targetPath = normPath(new URL(a.href).pathname);
+					if (!targetPath)
+						return;
 					var isHomeRoot = /\/dashboard$/.test(targetPath) && (curPath === '' || /\/cgi-bin\/luci(\/admin)?$/.test(curPath));
-					if (targetPath === curPath || isHomeRoot) {
+					if ((pathMatches(targetPath, curPath) || isHomeRoot) && targetPath.length === bestLen) {
 						li.classList.add('xx-current');
 						a.setAttribute('aria-current', 'page');
 					}
