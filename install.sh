@@ -15,7 +15,7 @@ REPO="$(printf '%s' "$PROJECT_URL" | sed -e 's#^https://github\.com/##' -e 's#^h
 case "$REPO" in
 	*://*|'') REPO="xxxpush/luci-theme-xxstyle" ;;
 esac
-DEFAULT_VER="1.3.2"
+DEFAULT_VER="1.3.3"
 DEFAULT_REL="r1"
 META_URL="https://api.github.com/repos/${REPO}/releases/latest"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
