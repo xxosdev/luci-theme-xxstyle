@@ -750,6 +750,39 @@ function is_physical_wired_dev(name, switch_cpu_devs) {
 	return true;
 }
 
+function port_name_key(name) {
+	let s = lc(trim('' + (name ?? '')));
+	let m = match(s, /^(.*?)([0-9]+)$/);
+	if (m)
+		return { prefix: m[1], num: +m[2], has_num: true };
+	return { prefix: s, num: 0, has_num: false };
+}
+
+function port_sort_rank(name) {
+	let s = lc(trim('' + (name ?? '')));
+	if (match(s, /^lan[0-9]+$/))
+		return 0;
+	if (match(s, /^eth[0-9]+$/))
+		return 1;
+	if (match(s, /^fttr[_-]?[0-9]+$/))
+		return 2;
+	return 3;
+}
+
+function port_name_cmp(a, b) {
+	let ra = port_sort_rank(a), rb = port_sort_rank(b);
+	if (ra != rb)
+		return ra - rb;
+	let ka = port_name_key(a), kb = port_name_key(b);
+	if (ka.prefix != kb.prefix)
+		return ka.prefix < kb.prefix ? -1 : 1;
+	if (ka.has_num && kb.has_num)
+		return ka.num - kb.num;
+	if (ka.has_num != kb.has_num)
+		return ka.has_num ? -1 : 1;
+	return a < b ? -1 : (a > b ? 1 : 0);
+}
+
 function collect_ports(wans, lan_status, uplink_role) {
 	let ports = [];
 	let seen = {};
@@ -861,22 +894,18 @@ function collect_ports(wans, lan_status, uplink_role) {
 			add_lan_port(p);
 	}
 
-	sort(dsa_lans, (a, b) => {
-		let na = match(a, /^lan(\d+)$/), nb = match(b, /^lan(\d+)$/);
-		if (na && nb)
-			return +na[1] - +nb[1];
-		if (na && !nb)
-			return -1;
-		if (!na && nb)
-			return 1;
-		let ea = match(a, /^eth(\d+)$/), eb = match(b, /^eth(\d+)$/);
-		if (ea && eb)
-			return +ea[1] - +eb[1];
-		return a < b ? -1 : (a > b ? 1 : 0);
-	});
+	sort(dsa_lans, port_name_cmp);
 
 	let max_lan_num = 0;
 	for (let devname in dsa_lans) {
+		let fm = match(devname, /^fttr[_-]?([0-9]+)$/i);
+		if (fm) {
+			let fport = read_netdev_port(devname, 'FTTR' + fm[1], 'lan', 'fttr');
+			fport.group = 'fttr';
+			fport.index = +fm[1];
+			push(ports, fport);
+			continue;
+		}
 		let m = match(devname, /^lan(\d+)$/);
 		let label = m ? ('LAN' + m[1]) : ('LAN (' + devname + ')');
 		if (m && +m[1] > max_lan_num)

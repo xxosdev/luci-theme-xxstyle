@@ -235,6 +235,11 @@ function createPortSvg(media) {
 		svg.appendChild(svgNode('path', { d: 'M14 13.5l5-2.6V9.2', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 		svg.appendChild(svgNode('rect', { x: 17.5, y: 7.4, width: 3, height: 3, rx: 0.6, fill: 'currentColor' }));
 		svg.appendChild(svgNode('circle', { cx: 14, cy: 19.5, r: 2, fill: 'currentColor' }));
+	} else if (media === 'fttr') {
+		svg.appendChild(svgNode('rect', { x: 3, y: 5, width: 22, height: 14, rx: 2.5, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }));
+		svg.appendChild(svgNode('circle', { cx: 9, cy: 12, r: 2.1, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }));
+		svg.appendChild(svgNode('circle', { cx: 19, cy: 12, r: 2.1, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }));
+		svg.appendChild(svgNode('path', { d: 'M11.2 12h5.6', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round' }));
 	} else if (media === 'sfp') {
 		svg.appendChild(svgNode('rect', { x: 2, y: 4, width: 24, height: 16, rx: 2.5, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }));
 		svg.appendChild(svgNode('rect', { x: 6, y: 8, width: 6, height: 8, rx: 1, fill: 'currentColor', opacity: '0.85' }));
@@ -878,6 +883,11 @@ function mount(root, api) {
 	var privacyMode = false;
 	try {
 		privacyMode = localStorage.getItem('xxstyle.privacy') === '1';
+	} catch (e) {}
+	var fttrOpen = true;
+	try {
+		if (localStorage.getItem('xxstyle.fttrOpen') === '0')
+			fttrOpen = false;
 	} catch (e) {}
 
 	var css = document.createElement('link');
@@ -2081,7 +2091,40 @@ function mount(root, api) {
 		var portsDivider = el('div', 'xx-ports-divider');
 		var usbStripEl = el('div', 'xx-usb-strip');
 		var hwPortsRow = add(el('div', 'xx-hwports-row'), [ethStripEl, portsDivider, usbStripEl]);
-		add(portsCard, [portsCardHead, hwPortsRow]);
+
+		var fttrSection = el('div', 'xx-fttr-section');
+		fttrSection.style.display = 'none';
+		var fttrIco = el('span', 'xx-fttr-ico');
+		fttrIco.appendChild(createPortSvg('fttr'));
+		var fttrTotalEl = el('span', 'xx-fttr-pill xx-fttr-total', '');
+		var fttrUpEl = el('span', 'xx-fttr-pill xx-fttr-up', '');
+		var fttrChevron = el('span', 'xx-fttr-chevron', '›');
+		fttrChevron.setAttribute('aria-hidden', 'true');
+		var fttrHead = add(el('button', 'xx-fttr-head'), [
+			add(el('span', 'xx-fttr-head-left'), [
+				fttrIco,
+				el('span', 'xx-fttr-title', 'FTTR 下联光'),
+				fttrTotalEl,
+				fttrUpEl
+			]),
+			fttrChevron
+		]);
+		fttrHead.type = 'button';
+		fttrHead.setAttribute('aria-expanded', 'false');
+		var fttrGrid = el('div', 'xx-fttr-grid');
+		var fttrBody = add(el('div', 'xx-fttr-body'), [fttrGrid]);
+		fttrBody.style.display = 'none';
+		fttrHead.onclick = function() {
+			fttrOpen = !fttrOpen;
+			try { localStorage.setItem('xxstyle.fttrOpen', fttrOpen ? '1' : '0'); } catch (e) {}
+			fttrSection.classList.toggle('is-open', fttrOpen);
+			fttrHead.setAttribute('aria-expanded', String(fttrOpen));
+			fttrBody.style.display = fttrOpen ? '' : 'none';
+			if (latest)
+				updatePorts(latest.ports, latest.usb_ports);
+		};
+		add(fttrSection, [fttrHead, fttrBody]);
+		add(portsCard, [portsCardHead, hwPortsRow, fttrSection]);
 
 		// Traffic chart card (5m / 15m real-time rate + Today 24h / 7-day whole-home totals)
 		var trafficCard = el('section', 'xx-card xx-equal-card');
@@ -2457,6 +2500,13 @@ function mount(root, api) {
 			natCard: natCard,
 			natTitleEl: natTitleEl,
 			portsCard: portsCard,
+			fttrSection: fttrSection,
+			fttrHead: fttrHead,
+			fttrTotalEl: fttrTotalEl,
+			fttrUpEl: fttrUpEl,
+			fttrBody: fttrBody,
+			fttrGrid: fttrGrid,
+			fttrSig: '',
 			portsActivePill: portsActivePill,
 			hwPortsRow: hwPortsRow,
 			ethStripEl: ethStripEl,
@@ -2710,6 +2760,23 @@ function mount(root, api) {
 			deviceDrawer.sync(allDeviceList);
 	}
 
+	function isFttrPort(p) {
+		if (!p)
+			return false;
+		if (p.group === 'fttr')
+			return true;
+		var nm = String(p.name || '').toLowerCase();
+		var lb = String(p.label || '');
+		return /^fttr[_-]?[0-9]+$/.test(nm) || /^FTTR[0-9]+$/i.test(lb) || /\(fttr/i.test(lb);
+	}
+
+	function fttrIndex(p) {
+		if (p && p.index != null && isFinite(+p.index))
+			return +p.index;
+		var m = String((p && (p.name || p.label)) || '').match(/(\d+)\s*$/);
+		return m ? +m[1] : 0;
+	}
+
 	function makePortNode(p) {
 		var up = !!p.up;
 		var isUsb = p.media === 'usb';
@@ -2742,6 +2809,20 @@ function mount(root, api) {
 	function updatePorts(ports, usbPorts) {
 		var ethList = ports || [];
 		var usbList = usbPorts || [];
+		var mainList = [];
+		var fttrList = [];
+		ethList.forEach(function(p) {
+			if (isFttrPort(p))
+				fttrList.push(p);
+			else
+				mainList.push(p);
+		});
+		fttrList.sort(function(a, b) {
+			var ia = fttrIndex(a), ib = fttrIndex(b);
+			if (ia !== ib)
+				return ia - ib;
+			return String(a.name || a.label || '').localeCompare(String(b.name || b.label || ''));
+		});
 		var total = ethList.length + usbList.length;
 		if (!total) {
 			ui.portsCard.style.display = 'none';
@@ -2752,18 +2833,46 @@ function mount(root, api) {
 			usbList.filter(function(p) { return p.up; }).length;
 		setText(ui.portsActivePill, '已连接 ' + upCnt + ' / ' + total);
 
-		ui.ethStripEl.replaceChildren.apply(ui.ethStripEl, ethList.map(makePortNode));
-		ui.ethStripEl.style.setProperty('--xx-port-cnt', String(Math.max(1, ethList.length)));
-		ui.ethStripEl.style.display = ethList.length ? '' : 'none';
+		ui.ethStripEl.replaceChildren.apply(ui.ethStripEl, mainList.map(function(p) { return makePortNode(p); }));
+		ui.ethStripEl.style.setProperty('--xx-port-cnt', String(Math.max(1, mainList.length)));
+		ui.ethStripEl.style.display = mainList.length ? '' : 'none';
 		if (usbList.length) {
-			ui.portsDivider.style.display = ethList.length ? '' : 'none';
+			ui.portsDivider.style.display = mainList.length ? '' : 'none';
 			ui.usbStripEl.style.display = '';
 			ui.usbStripEl.style.setProperty('--xx-port-cnt', String(usbList.length));
-			ui.usbStripEl.replaceChildren.apply(ui.usbStripEl, usbList.map(makePortNode));
+			ui.usbStripEl.replaceChildren.apply(ui.usbStripEl, usbList.map(function(p) { return makePortNode(p); }));
 		} else {
 			ui.portsDivider.style.display = 'none';
 			ui.usbStripEl.style.display = 'none';
 			ui.usbStripEl.style.removeProperty('--xx-port-cnt');
+		}
+
+		if (!fttrList.length) {
+			ui.fttrSection.style.display = 'none';
+			ui.fttrGrid.replaceChildren();
+			ui.fttrSig = '';
+			return;
+		}
+		var fttrUp = fttrList.filter(function(p) { return p.up; }).length;
+		ui.fttrSection.style.display = '';
+		setText(ui.fttrTotalEl, '共 ' + fttrList.length + ' 口');
+		setText(ui.fttrUpEl, '已连接 ' + fttrUp);
+		ui.fttrUpEl.classList.toggle('is-zero', fttrUp === 0);
+		ui.fttrSection.classList.toggle('is-open', fttrOpen);
+		ui.fttrHead.setAttribute('aria-expanded', String(fttrOpen));
+		ui.fttrBody.style.display = fttrOpen ? '' : 'none';
+		var sig = fttrList.map(function(p) {
+			return [p.name || '', p.label || '', p.up ? 1 : 0, p.speed || 0, p.duplex || ''].join(':');
+		}).join('|');
+		if (fttrOpen) {
+			if (ui.fttrSig !== sig) {
+				ui.fttrSig = sig;
+				ui.fttrGrid.replaceChildren.apply(ui.fttrGrid, fttrList.map(function(p) { return makePortNode(p); }));
+			}
+		} else {
+			ui.fttrSig = '';
+			if (ui.fttrGrid.firstChild)
+				ui.fttrGrid.replaceChildren();
 		}
 	}
 

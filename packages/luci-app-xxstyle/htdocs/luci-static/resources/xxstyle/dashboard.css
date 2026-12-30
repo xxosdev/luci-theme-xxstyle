@@ -4982,3 +4982,137 @@ html[data-darkmode="true"] .xx-sort-menu {
 	pointer-events: none;
 	transition: filter 0.16s ease;
 }
+
+/* FTTR downlink optical ports group */
+.xx-fttr-section {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--xx-border);
+	background: transparent;
+}
+
+.xx-fttr-head {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 2px 0 8px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none !important;
+	outline: 0;
+	color: var(--xx-muted);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	text-align: left;
+}
+
+.xx-fttr-head:hover,
+.xx-fttr-head:focus,
+.xx-fttr-head:focus-visible {
+	color: var(--xx-ink);
+	background: transparent;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	outline: 0;
+}
+
+.xx-fttr-head-left {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 7px;
+	min-width: 0;
+}
+
+.xx-fttr-ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--xx-muted);
+}
+
+.xx-fttr-head:hover .xx-fttr-ico,
+.xx-fttr-head:focus-visible .xx-fttr-ico {
+	color: var(--xx-ink);
+}
+
+.xx-fttr-ico .xx-port-svg {
+	width: 20px;
+	height: 17px;
+}
+
+.xx-fttr-title {
+	white-space: nowrap;
+}
+
+.xx-fttr-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 2px;
+	border: 0;
+	border-radius: 0;
+	font-size: 10.5px;
+	font-weight: 500;
+	line-height: 1.5;
+	background: transparent;
+	color: var(--xx-muted);
+	white-space: nowrap;
+}
+
+.xx-fttr-pill.xx-fttr-up {
+	color: var(--xx-ok-fg);
+}
+
+.xx-fttr-pill.xx-fttr-up.is-zero {
+	color: var(--xx-muted);
+}
+
+.xx-fttr-chevron {
+	flex: none;
+	font-size: 15px;
+	line-height: 1;
+	color: var(--xx-muted);
+	transition: transform 0.16s ease;
+}
+
+.xx-fttr-section.is-open .xx-fttr-chevron {
+	transform: rotate(90deg);
+}
+
+.xx-fttr-body {
+	padding: 0;
+	border-top: 0;
+}
+
+.xx-fttr-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+	justify-items: center;
+	align-items: start;
+	gap: 10px 8px;
+	max-height: 280px;
+	overflow-y: auto;
+	padding: 2px 2px 0;
+}
+
+.xx-fttr-grid .xx-port-item {
+	flex: none;
+	width: 100%;
+	max-width: 96px;
+}
+
+@media (max-width: 520px) {
+	.xx-fttr-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 10px 6px;
+		max-height: 240px;
+	}
+	.xx-fttr-grid .xx-port-item {
+		max-width: none;
+	}
+}
